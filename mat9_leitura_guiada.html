@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leitura Guiada — Matemática 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --card: #131b2e;
+    --card2: #1a2440;
+    --verde: #00ff88;
+    --verde2: #00cc6a;
+    --dourado: #ffd700;
+    --dourado2: #ffaa00;
+    --vermelho: #ff4466;
+    --azul: #4488ff;
+    --texto: #c8d8e8;
+    --texto2: #7a90b0;
+    --borda: #1e2d4a;
+    --borda2: #2a3f60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--texto);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── BARRA DE PROGRESSO STICKY ── */
+  #progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,.95);
+    border-bottom: 1px solid var(--borda2);
+    padding: 12px 20px;
+    backdrop-filter: blur(8px);
+  }
+
+  .progress-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .progress-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--verde);
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .dots-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--card2);
+    border: 2px solid var(--borda2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--texto2);
+    cursor: pointer;
+    transition: all .3s;
+  }
+  .dot.active { border-color: var(--verde); color: var(--verde); }
+  .dot.done { background: var(--verde); border-color: var(--verde); color: #000; }
+
+  .bar-track {
+    width: 100%;
+    height: 3px;
+    background: var(--borda);
+    border-radius: 2px;
+    margin-top: 10px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--verde), var(--dourado));
+    border-radius: 2px;
+    transition: width .6s ease;
+    width: 0%;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+
+  .header-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--verde);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 5vw, 42px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0,255,136,.4);
+    line-height: 1.2;
+  }
+
+  header h1 span {
+    color: var(--verde);
+  }
+
+  .header-sub {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--texto2);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── BLOCOS ── */
+  .bloco {
+    margin-bottom: 24px;
+    border: 1px solid var(--borda2);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card);
+    opacity: .45;
+    pointer-events: none;
+    transition: opacity .4s, border-color .4s;
+  }
+
+  .bloco.liberado {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .bloco.concluido {
+    border-color: var(--verde);
+  }
+
+  .bloco-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    background: var(--card2);
+    border-bottom: 1px solid var(--borda);
+    user-select: none;
+  }
+
+  .bloco-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--verde);
+    background: rgba(0,255,136,.1);
+    border: 1px solid var(--verde);
+    border-radius: 6px;
+    padding: 4px 10px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .bloco-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(13px, 2.5vw, 16px);
+    font-weight: 700;
+    color: #fff;
+    flex: 1;
+  }
+
+  .bloco-check {
+    font-size: 18px;
+    transition: all .3s;
+  }
+
+  .bloco-body {
+    display: none;
+    padding: 28px 24px;
+  }
+
+  .bloco.aberto .bloco-body { display: block; }
+
+  /* ── TEXTO DO BLOCO ── */
+  .texto-bloco {
+    background: rgba(255,255,255,.03);
+    border-left: 3px solid var(--dourado);
+    border-radius: 0 8px 8px 0;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--texto);
+  }
+
+  .texto-bloco strong {
+    color: var(--dourado);
+  }
+
+  /* ── PERGUNTAS ── */
+  .perguntas-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--verde);
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pergunta-item {
+    margin-bottom: 24px;
+  }
+
+  .pergunta-texto {
+    font-size: 15px;
+    font-weight: 600;
+    color: #d0e0f0;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--borda2);
+    border-radius: 8px;
+    color: var(--texto);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    resize: vertical;
+    transition: border-color .3s;
+    line-height: 1.6;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--verde);
+    background: rgba(0,255,136,.04);
+  }
+
+  textarea:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+  }
+
+  /* ── BTN CONFERIR ── */
+  .btn-conferir {
+    display: block;
+    margin: 24px auto 0;
+    padding: 14px 32px;
+    background: transparent;
+    border: 2px solid var(--verde);
+    color: var(--verde);
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .3s;
+  }
+
+  .btn-conferir:hover:not(:disabled) {
+    background: var(--verde);
+    color: #000;
+    box-shadow: 0 0 20px rgba(0,255,136,.4);
+  }
+
+  .btn-conferir:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+
+  /* ── RESPOSTA MODELO ── */
+  .resposta-modelo {
+    display: none;
+    margin-top: 16px;
+    background: rgba(0,255,136,.06);
+    border: 1px solid rgba(0,255,136,.3);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .resposta-modelo.visivel { display: block; }
+
+  .resposta-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--verde);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .resposta-texto {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #b0d0c0;
+  }
+
+  .resposta-texto strong { color: var(--verde); }
+
+  /* ── AUTOAVALIAÇÃO ── */
+  .autoavaliacao {
+    display: none;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .autoavaliacao.visivel { display: flex; }
+
+  .btn-auto {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .25s;
+  }
+
+  .btn-acertei {
+    border-color: var(--verde);
+    color: var(--verde);
+    background: transparent;
+  }
+
+  .btn-acertei:hover, .btn-acertei.ativo {
+    background: var(--verde);
+    color: #000;
+  }
+
+  .btn-revisar {
+    border-color: var(--dourado2);
+    color: var(--dourado2);
+    background: transparent;
+  }
+
+  .btn-revisar:hover, .btn-revisar.ativo {
+    background: var(--dourado2);
+    color: #000;
+  }
+
+  /* ── BTN PRÓXIMO ── */
+  .btn-proximo {
+    display: none;
+    margin: 28px auto 0;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--verde), var(--dourado));
+    border: none;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .3s;
+    box-shadow: 0 0 20px rgba(0,255,136,.3);
+  }
+
+  .btn-proximo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 30px rgba(0,255,136,.5);
+  }
+
+  /* ── TELA FINAL ── */
+  #tela-final {
+    display: none;
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .final-card {
+    background: var(--card);
+    border: 1px solid var(--borda2);
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+  }
+
+  .final-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 900;
+    color: var(--verde);
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(0,255,136,.4);
+  }
+
+  .final-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--texto2);
+    margin-bottom: 28px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-box {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    border: 1px solid var(--borda2);
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--texto2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .pegadinhas-card {
+    background: rgba(255,68,102,.07);
+    border: 1px solid rgba(255,68,102,.3);
+    border-left: 4px solid var(--vermelho);
+    border-radius: 8px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+
+  .pegadinhas-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--vermelho);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .pegadinhas-card li {
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: var(--texto);
+    line-height: 1.6;
+  }
+
+  .pegadinhas-card li::before {
+    content: '⚠ ';
+    color: var(--vermelho);
+  }
+
+  /* ── LOCK OVERLAY ── */
+  .lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,14,26,.85);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 5;
+  }
+
+  .lock-overlay span {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--texto2);
+    letter-spacing: 2px;
+  }
+
+  .lock-icon { font-size: 32px; }
+
+  @media (max-width: 600px) {
+    .bloco-header { padding: 14px 16px; }
+    .bloco-body { padding: 20px 16px; }
+    .final-card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BARRA DE PROGRESSO -->
+<div id="progress-bar">
+  <div class="progress-top">
+    <span class="progress-label">// PROGRESSO</span>
+    <div class="dots-wrap" id="dots"></div>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+</div>
+
+<header>
+  <div class="header-tag">// 9º ANO · MATEMÁTICA · AV01</div>
+  <h1>LEITURA <span>GUIADA</span></h1>
+  <div class="header-sub">Equações do 2º grau &amp; Sistemas · Callis Matemática 9</div>
+</header>
+
+<div class="container">
+
+  <!-- ═══ BLOCO 1 ═══ -->
+  <div class="bloco liberado aberto" id="bloco-1">
+    <div class="bloco-header" onclick="toggleBloco(1)">
+      <span class="bloco-num">BLC 01</span>
+      <span class="bloco-titulo">Equação Completa do 2º Grau — Forma ax² + bx + c = 0</span>
+      <span class="bloco-check" id="check-1">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        Uma equação do 2º grau na forma <strong>ax² + bx + c = 0</strong> é chamada <strong>completa</strong> quando os três coeficientes a, b e c são diferentes de zero. Para resolvê-la, podemos usar três estratégias: <strong>trinômio quadrado perfeito</strong>, <strong>fórmula de Bhaskara</strong> e <strong>soma e produto das raízes</strong>. A estratégia do trinômio perfeito funciona quando a equação pode ser fatorada como (x + k)² = 0. Nesse caso, a equação tem <strong>duas raízes reais iguais</strong>. Por exemplo: x² + 4x + 4 = 0 → (x + 2)² = 0 → x = −2 (raiz dupla). A equação resultante da fatoração é chamada de <strong>equação produto</strong>.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. O que torna uma equação do 2º grau "completa"? Cite os três coeficientes e explique o que acontece quando um deles é zero.</div>
+        <textarea class="resp-field" data-bloco="1" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Uma equação do 2º grau ax² + bx + c = 0 é <strong>completa</strong> quando a ≠ 0, b ≠ 0 e c ≠ 0 (todos diferentes de zero). Quando b = 0 ou c = 0, a equação é chamada de <strong>incompleta</strong> e pode ser resolvida por métodos mais simples (fatoração ou isolamento de x).</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. Se x² + 6x + 9 = 0, identifique se é um trinômio quadrado perfeito e encontre a raiz da equação.</div>
+        <textarea class="resp-field" data-bloco="1" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Sim, é trinômio quadrado perfeito: x² + 6x + 9 = (x + 3)² = 0. Portanto <strong>x = −3</strong> (raiz dupla). Para verificar: (−3)² + 6·(−3) + 9 = 9 − 18 + 9 = 0 ✓</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. Por que equações onde o trinômio não é perfeito exigem outra estratégia de resolução?</div>
+        <textarea class="resp-field" data-bloco="1" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Porque não é possível fatorar diretamente como um quadrado perfeito. Nesse caso, usamos a <strong>Fórmula de Bhaskara</strong>, que funciona para qualquer equação completa do 2º grau, ou o método de <strong>soma e produto</strong> quando os coeficientes são inteiros simples.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-1" onclick="conferir(1)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-1" onclick="abrirProximo(2)">PRÓXIMO BLOCO →</button>
+    </div>
+  </div>
+
+  <!-- ═══ BLOCO 2 ═══ -->
+  <div class="bloco" id="bloco-2" style="position:relative;">
+    <div class="lock-overlay" id="lock-2"><span class="lock-icon">🔒</span><span>COMPLETE O BLOCO ANTERIOR</span></div>
+    <div class="bloco-header" onclick="toggleBloco(2)">
+      <span class="bloco-num">BLC 02</span>
+      <span class="bloco-titulo">Fórmula de Bhaskara e o Discriminante Δ</span>
+      <span class="bloco-check" id="check-2">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        A <strong>Fórmula de Bhaskara</strong> resolve qualquer equação completa do 2º grau: <strong>x = (−b ± √Δ) / 2a</strong>, onde <strong>Δ = b² − 4ac</strong>. O discriminante Δ (delta) revela o número de raízes reais: se <strong>Δ &gt; 0</strong>, há duas raízes distintas; se <strong>Δ = 0</strong>, as duas raízes são iguais; se <strong>Δ &lt; 0</strong>, não existem raízes reais. O método recebe esse nome em homenagem ao matemático indiano <strong>Bhaskara Akaria (1114–1185)</strong>, que aprofundou o método de completar quadrados. Para aplicar, siga três passos: 1º identificar a, b, c; 2º calcular Δ; 3º aplicar a fórmula para encontrar x₁ e x₂.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. Quais são os três passos para resolver uma equação do 2º grau pela Fórmula de Bhaskara? Exemplifique com x² + 5x + 6 = 0.</div>
+        <textarea class="resp-field" data-bloco="2" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto"><strong>1º passo:</strong> a = 1, b = 5, c = 6<br><strong>2º passo:</strong> Δ = 5² − 4·1·6 = 25 − 24 = 1<br><strong>3º passo:</strong> x = (−5 ± √1)/2 → x₁ = (−5+1)/2 = −2 e x₂ = (−5−1)/2 = −3<br>Portanto S = {−3, −2}.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. O que o valor de Δ (delta) nos diz ANTES de calcular as raízes? Explique os três casos e dê um exemplo de equação para cada caso.</div>
+        <textarea class="resp-field" data-bloco="2" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto"><strong>Δ &gt; 0:</strong> duas raízes reais distintas — ex: x² + 2x − 8 = 0 (Δ = 36)<br><strong>Δ = 0:</strong> duas raízes reais iguais (raiz dupla) — ex: x² − 10x + 25 = 0 (Δ = 0)<br><strong>Δ &lt; 0:</strong> nenhuma raiz real — ex: x² + x + 1 = 0 (Δ = −3)</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. (Exerc. priorizados — Ex. 26 do livro) Determine quantas raízes reais possui a equação x² − 12x + 20 = 0 analisando apenas o discriminante.</div>
+        <textarea class="resp-field" data-bloco="2" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">a = 1, b = −12, c = 20<br>Δ = (−12)² − 4·1·20 = 144 − 80 = <strong>64</strong><br>Como Δ = 64 &gt; 0, a equação possui <strong>duas raízes reais distintas</strong>.<br>x = (12 ± 8)/2 → x₁ = 10 e x₂ = 2.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-2" onclick="conferir(2)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-2" onclick="abrirProximo(3)">PRÓXIMO BLOCO →</button>
+    </div>
+  </div>
+
+  <!-- ═══ BLOCO 3 ═══ -->
+  <div class="bloco" id="bloco-3" style="position:relative;">
+    <div class="lock-overlay" id="lock-3"><span class="lock-icon">🔒</span><span>COMPLETE O BLOCO ANTERIOR</span></div>
+    <div class="bloco-header" onclick="toggleBloco(3)">
+      <span class="bloco-num">BLC 03</span>
+      <span class="bloco-titulo">Soma e Produto das Raízes</span>
+      <span class="bloco-check" id="check-3">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        Para qualquer equação ax² + bx + c = 0, existe uma relação direta entre os coeficientes e as raízes x₁ e x₂: a <strong>soma das raízes</strong> é S = x₁ + x₂ = <strong>−b/a</strong> e o <strong>produto das raízes</strong> é P = x₁ · x₂ = <strong>c/a</strong>. Quando a = 1, S = −b e P = c. Esse método é especialmente útil para equações com coeficientes inteiros simples — pense em "dois números cuja soma é S e cujo produto é P". Se a equação é x² − 10x + 21 = 0, então S = 10 e P = 21. Os números 3 e 7 somam 10 e multiplicam 21, portanto x₁ = 3 e x₂ = 7. Também é possível <strong>escrever a equação</strong> quando as raízes são conhecidas: x² − Sx + P = 0. Os exercícios 11, 14, 15, 21 e 22 do livro exploram exatamente esse conteúdo.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. Quais são as fórmulas da soma (S) e do produto (P) das raízes de ax² + bx + c = 0? Aplique para a equação x² − 7x + 12 = 0 e encontre as raízes sem usar Bhaskara.</div>
+        <textarea class="resp-field" data-bloco="3" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">S = −b/a = −(−7)/1 = <strong>7</strong> e P = c/a = 12/1 = <strong>12</strong><br>Procuro dois números com soma 7 e produto 12: são <strong>3 e 4</strong> (3+4=7 e 3×4=12).<br>Portanto x₁ = 3 e x₂ = 4.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. (Ex. 21 do livro) Determine o valor de k para que a equação x² + kx + 6 = 0 tenha raízes 2 e 3.</div>
+        <textarea class="resp-field" data-bloco="3" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Se as raízes são 2 e 3, então S = 2 + 3 = 5 e P = 2 × 3 = 6.<br>Como S = −b/a = −k/1 = −k = 5, temos <strong>k = −5</strong>.<br>Verificação: P = c/a = 6/1 = 6 ✓</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. (Ex. 22 do livro) Considere x² + px + q = 0 com raízes inteiras, positivas e primas consecutivas. Qual o valor de (p + q)²?</div>
+        <textarea class="resp-field" data-bloco="3" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Primos positivos consecutivos: 2 e 3.<br>S = 2 + 3 = 5 → p = −S = −5<br>P = 2 × 3 = 6 → q = P = 6<br>(p + q)² = (−5 + 6)² = (1)² = <strong>1</strong></div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-3" onclick="conferir(3)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-3" onclick="abrirProximo(4)">PRÓXIMO BLOCO →</button>
+    </div>
+  </div>
+
+  <!-- ═══ BLOCO 4 ═══ -->
+  <div class="bloco" id="bloco-4" style="position:relative;">
+    <div class="lock-overlay" id="lock-4"><span class="lock-icon">🔒</span><span>COMPLETE O BLOCO ANTERIOR</span></div>
+    <div class="bloco-header" onclick="toggleBloco(4)">
+      <span class="bloco-num">BLC 04</span>
+      <span class="bloco-titulo">Escrever Equação a partir das Raízes</span>
+      <span class="bloco-check" id="check-4">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        Quando as raízes x₁ e x₂ são conhecidas, podemos reconstruir a equação usando duas estratégias. <strong>1ª estratégia (Soma e Produto):</strong> calcule S = x₁ + x₂ e P = x₁ · x₂, depois escreva x² − Sx + P = 0. <strong>2ª estratégia (Produto de fatores):</strong> escreva (x − x₁)(x − x₂) = 0 e desenvolva o produto. Ambas chegam ao mesmo resultado. Exemplo: raízes 1 e 2 → S = 3, P = 2 → equação: x² − 3x + 2 = 0. Verificação pela 2ª: (x − 1)(x − 2) = x² − 3x + 2 = 0 ✓. Os exercícios 14 e 15 do livro (págs. 183–185) pedem exatamente isso.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. (Ex. 14 do livro) Escreva a equação do 2º grau com raízes −8 e 5 usando a estratégia de soma e produto.</div>
+        <textarea class="resp-field" data-bloco="4" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">S = −8 + 5 = −3 e P = −8 × 5 = −40<br>Equação: x² − Sx + P = 0 → x² − (−3)x + (−40) = 0<br><strong>x² + 3x − 40 = 0</strong></div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. (Ex. 15 do livro) Com as raízes −3 e −7 e coeficiente a = 2, escreva a equação do 2º grau.</div>
+        <textarea class="resp-field" data-bloco="4" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">S = −3 + (−7) = −10 e P = (−3)(−7) = 21<br>Com a = 2: 2(x² − Sx + P) = 0 → 2x² − 2·(−10)x + 2·21 = 0<br><strong>2x² + 20x + 42 = 0</strong> (ou simplificado: x² + 10x + 21 = 0)</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. Por que é importante verificar uma equação que você escriu substituindo as raízes nela?</div>
+        <textarea class="resp-field" data-bloco="4" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Substituir as raízes na equação garante que os valores encontrados realmente zeram a expressão (resultado = 0). É uma forma de <strong>conferir erros de cálculo</strong> — se alguma raiz não zerar a equação, houve um engano no processo.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-4" onclick="conferir(4)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-4" onclick="abrirProximo(5)">PRÓXIMO BLOCO →</button>
+    </div>
+  </div>
+
+  <!-- ═══ BLOCO 5 ═══ -->
+  <div class="bloco" id="bloco-5" style="position:relative;">
+    <div class="lock-overlay" id="lock-5"><span class="lock-icon">🔒</span><span>COMPLETE O BLOCO ANTERIOR</span></div>
+    <div class="bloco-header" onclick="toggleBloco(5)">
+      <span class="bloco-num">BLC 05</span>
+      <span class="bloco-titulo">Sistemas de Equações do 2º Grau — Conceito e Métodos</span>
+      <span class="bloco-check" id="check-5">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        Um <strong>sistema de equações do 2º grau</strong> é aquele que apresenta pelo menos uma equação de grau 2. O conjunto solução é formado por <strong>pares ordenados (x, y)</strong> que satisfazem ambas as equações simultaneamente. Cada equação de grau 2 pode ter até 2 soluções, portanto um sistema pode ter <strong>até 4 pares ordenados</strong> como solução. Os dois métodos de resolução são: <strong>substituição</strong> (isolar uma variável em uma equação e substituir na outra) e <strong>adição</strong> (somar as equações para eliminar uma das variáveis). O método da substituição é o mais comum: isola-se y na equação mais simples, substitui-se na outra e resolve-se a equação do 2º grau resultante.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. O que é um sistema de equações do 2º grau e quantos pares ordenados ele pode ter no máximo como solução? Por quê?</div>
+        <textarea class="resp-field" data-bloco="5" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">É um sistema que possui <strong>pelo menos uma equação de grau 2</strong>. Pode ter no máximo <strong>4 pares ordenados</strong> como solução, pois cada equação do 2º grau pode apresentar até 2 soluções — combinando as possibilidades de cada equação, chegamos ao máximo de 2 × 2 = 4 pares.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. Resolva pelo método da substituição: { x + y = 3 / x² + y² = 5 }. Mostre todos os passos.</div>
+        <textarea class="resp-field" data-bloco="5" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Da equação I: y = 3 − x<br>Substituindo em II: x² + (3−x)² = 5 → x² + 9 − 6x + x² = 5 → 2x² − 6x + 4 = 0 → x² − 3x + 2 = 0<br>Δ = 9 − 8 = 1 → x₁ = 2, x₂ = 1<br>Se x = 2 → y = 1; se x = 1 → y = 2<br><strong>S = {(1,2); (2,1)}</strong></div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. Quando é mais vantajoso usar o método da adição em vez da substituição? Dê um exemplo de sistema onde a adição elimina uma variável diretamente.</div>
+        <textarea class="resp-field" data-bloco="5" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">A adição é mais vantajosa quando os coeficientes de uma variável se <strong>anulam</strong> ao somar as equações. Exemplo: { x² + y² = 25 / x − y² = −13 } → somando: x² + x + y² − y² = 25 − 13 → x² + x = 12 → x² + x − 12 = 0. A variável y² foi eliminada diretamente.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-5" onclick="conferir(5)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-5" onclick="abrirProximo(6)">PRÓXIMO BLOCO →</button>
+    </div>
+  </div>
+
+  <!-- ═══ BLOCO 6 ═══ -->
+  <div class="bloco" id="bloco-6" style="position:relative;">
+    <div class="lock-overlay" id="lock-6"><span class="lock-icon">🔒</span><span>COMPLETE O BLOCO ANTERIOR</span></div>
+    <div class="bloco-header" onclick="toggleBloco(6)">
+      <span class="bloco-num">BLC 06</span>
+      <span class="bloco-titulo">Sistemas Aplicados a Problemas (Exerc. 11 — Área e Perímetro)</span>
+      <span class="bloco-check" id="check-6">▼</span>
+    </div>
+    <div class="bloco-body">
+      <div class="texto-bloco">
+        Uma aplicação clássica dos sistemas do 2º grau são os <strong>problemas de dimensões de figuras</strong>. Dado um retângulo com lados x e y, temos: <strong>área = x · y</strong> e <strong>perímetro = 2x + 2y</strong>. Esses dados formam um sistema: { x · y = área / 2x + 2y = perímetro }. Da equação do perímetro isolamos y = (P/2 − x) e substituímos na equação de área, gerando uma equação do 2º grau. O exercício 11 (pág. 228) traz: a soma dos quadrados de dois números é 61 e a diferença entre esses quadrados é 11. Montar o sistema: { x² + y² = 61 / x² − y² = 11 }. Pela adição: 2x² = 72 → x² = 36 → x = ±6. Descobrindo y pela substituição.
+      </div>
+
+      <div class="perguntas-label">✏️ RESPONDA</div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">1. (Ex. 11 — pág. 228) A soma dos quadrados de dois números é 61 e a diferença entre esses quadrados é 11. Monte o sistema e encontre o conjunto solução.</div>
+        <textarea class="resp-field" data-bloco="6" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Sistema: { x² + y² = 61 (I) / x² − y² = 11 (II) }<br>Somando (I) + (II): 2x² = 72 → x² = 36 → x = ±6<br>Substituindo x = 6 em (I): 36 + y² = 61 → y² = 25 → y = ±5<br>Substituindo x = −6: mesmo resultado para y.<br><strong>S = {(6,5); (6,−5); (−6,5); (−6,−5)}</strong></div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">2. Um retângulo tem perímetro de 40 cm e área de 99 cm². Monte o sistema de equações e determine as dimensões do retângulo. (Tema do Ex. 3 — pág. 230)</div>
+        <textarea class="resp-field" data-bloco="6" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">{ x + y = 20 (semi-perímetro) / x · y = 99 }<br>Da I: y = 20 − x → substitui em II: x(20 − x) = 99 → 20x − x² = 99 → x² − 20x + 99 = 0<br>Δ = 400 − 396 = 4 → x = (20 ± 2)/2 → x₁ = 11, x₂ = 9<br><strong>Dimensões: 11 cm e 9 cm</strong></div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <div class="pergunta-item">
+        <div class="pergunta-texto">3. Como você decide qual método (substituição ou adição) usar ao olhar para um sistema? Que características do sistema te guiam nessa escolha?</div>
+        <textarea class="resp-field" data-bloco="6" placeholder="Escreva sua resposta aqui..."></textarea>
+        <div class="resposta-modelo">
+          <div class="resposta-label">📋 RESPOSTA MODELO</div>
+          <div class="resposta-texto">Uso <strong>adição</strong> quando os termos de mesmo grau das duas equações se anulam (como x² − y² somando com x² + y²). Uso <strong>substituição</strong> quando é fácil isolar uma variável em uma das equações (como x + y = k → y = k − x). Se o sistema tem uma equação linear e uma quadrática, a substituição costuma ser mais eficiente.</div>
+        </div>
+        <div class="autoavaliacao">
+          <button class="btn-auto btn-acertei" onclick="avaliar(this, 'acertei')">✅ Acertei</button>
+          <button class="btn-auto btn-revisar" onclick="avaliar(this, 'revisar')">📝 Preciso revisar</button>
+        </div>
+      </div>
+
+      <button class="btn-conferir" id="conf-6" onclick="conferir(6)" disabled>CONFERIR RESPOSTAS</button>
+      <button class="btn-proximo" id="prox-6" onclick="finalizarLeitura()">✅ CONCLUIR LEITURA GUIADA</button>
+    </div>
+  </div>
+
+  <!-- ═══ TELA FINAL ═══ -->
+  <div id="tela-final">
+    <div class="final-card">
+      <div class="final-title">🏆 LEITURA CONCLUÍDA!</div>
+      <div class="final-sub">// Todos os blocos foram processados com sucesso</div>
+
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div class="pegadinhas-card">
+        <div class="pegadinhas-titulo">⚠ ALERTAS DE PEGADINHA — FIQUE ATENTO NA PROVA!</div>
+        <ul style="list-style:none; padding:0;">
+          <li>Não esqueça o sinal negativo: S = <strong>−b/a</strong> (não +b/a)</li>
+          <li>Quando Δ = 0, a equação tem <strong>duas raízes iguais</strong>, não "nenhuma raiz"</li>
+          <li>Em sistemas, lembre que pode haver <strong>até 4 soluções</strong> — não pare no primeiro par</li>
+          <li>Ao montar o sistema de área e perímetro: perímetro = 2x + 2y, então semi-perímetro = x + y</li>
+          <li>A equação x · y = 6 tem <strong>grau 2</strong> (expoentes de x e y somam 2), mesmo sem x² ou y²</li>
+          <li>Sempre verifique a solução substituindo o par ordenado nas <strong>duas equações</strong> do sistema</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  const TOTAL = 6;
+  const estado = {};
+  for(let i=1; i<=TOTAL; i++) estado[i] = { avaliadas: 0, total: 3, concluido: false };
+
+  // Gerar dots
+  const dotsEl = document.getElementById('dots');
+  for(let i=1; i<=TOTAL; i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===1?' active':'');
+    d.id = 'dot-'+i;
+    d.textContent = i;
+    d.onclick = () => { if(document.getElementById('bloco-'+i).classList.contains('liberado')) toggleBloco(i); };
+    dotsEl.appendChild(d);
+  }
+
+  function toggleBloco(n){
+    const b = document.getElementById('bloco-'+n);
+    b.classList.toggle('aberto');
+    document.getElementById('check-'+n).textContent = b.classList.contains('aberto') ? '▲' : '▼';
+  }
+
+  function atualizarBarra(){
+    const done = Object.values(estado).filter(e=>e.concluido).length;
+    document.getElementById('bar-fill').style.width = (done/TOTAL*100)+'%';
+  }
+
+  // Monitorar preenchimento dos textareas
+  document.querySelectorAll('.resp-field').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const bloco = ta.dataset.bloco;
+      const fields = document.querySelectorAll(`[data-bloco="${bloco}"]`);
+      const preenchidos = Array.from(fields).every(f => f.value.trim().length >= 3);
+      document.getElementById('conf-'+bloco).disabled = !preenchidos;
+    });
+  });
+
+  function conferir(n){
+    // Mostrar respostas modelo
+    const bloco = document.getElementById('bloco-'+n);
+    bloco.querySelectorAll('.resposta-modelo').forEach(r => r.classList.add('visivel'));
+    bloco.querySelectorAll('.autoavaliacao').forEach(a => a.classList.add('visivel'));
+    bloco.querySelectorAll('textarea').forEach(t => t.disabled = true);
+    document.getElementById('conf-'+n).style.display = 'none';
+  }
+
+  function avaliar(btn, tipo){
+    btn.classList.add('ativo');
+    const irmao = btn.parentElement.querySelector(tipo==='acertei' ? '.btn-revisar' : '.btn-acertei');
+    irmao.disabled = true;
+    btn.disabled = true;
+
+    const bloco = btn.closest('.bloco');
+    const blocoN = parseInt(bloco.id.split('-')[1]);
+    estado[blocoN].avaliadas++;
+
+    if(estado[blocoN].avaliadas >= estado[blocoN].total){
+      document.getElementById('prox-'+blocoN).style.display = 'block';
+    }
+  }
+
+  function abrirProximo(n){
+    // Marcar bloco anterior como concluído
+    const prev = n - 1;
+    estado[prev].concluido = true;
+    document.getElementById('bloco-'+prev).classList.add('concluido');
+    document.getElementById('dot-'+prev).classList.add('done');
+
+    // Liberar próximo
+    const prox = document.getElementById('bloco-'+n);
+    const lock = document.getElementById('lock-'+n);
+    if(prox && lock){
+      prox.classList.add('liberado');
+      lock.style.display = 'none';
+      document.getElementById('dot-'+n).classList.remove('active');
+      document.getElementById('dot-'+n).classList.add('active');
+      // Abrir automaticamente
+      prox.classList.add('aberto');
+      document.getElementById('check-'+n).textContent = '▲';
+      setTimeout(() => prox.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+
+    atualizarBarra();
+  }
+
+  function finalizarLeitura(){
+    estado[6].concluido = true;
+    document.getElementById('bloco-6').classList.add('concluido');
+    document.getElementById('dot-6').classList.add('done');
+    atualizarBarra();
+
+    // Calcular stats
+    let acertei = 0, revisar = 0;
+    document.querySelectorAll('.btn-acertei.ativo').forEach(()=>acertei++);
+    document.querySelectorAll('.btn-revisar.ativo').forEach(()=>revisar++);
+    acertei = document.querySelectorAll('.btn-acertei.ativo').length;
+    revisar = document.querySelectorAll('.btn-revisar.ativo').length;
+
+    const grid = document.getElementById('stats-grid');
+    grid.innerHTML = `
+      <div class="stat-box"><div class="stat-num" style="color:var(--verde)">${acertei}</div><div class="stat-label">ACERTEI</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--dourado)">${revisar}</div><div class="stat-label">REVISAR</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--azul)">${TOTAL}</div><div class="stat-label">BLOCOS</div></div>
+    `;
+
+    document.getElementById('tela-final').style.display = 'block';
+    setTimeout(() => document.getElementById('tela-final').scrollIntoView({ behavior: 'smooth' }), 300);
+  }
+
+  // Init
+  atualizarBarra();
+</script>
+</body>
+</html>

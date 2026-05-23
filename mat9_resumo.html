@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumo Interativo — Matemática 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --card: #131b2e;
+    --card2: #1a2440;
+    --verde: #00ff88;
+    --verde2: #00cc6a;
+    --dourado: #ffd700;
+    --dourado2: #ffaa00;
+    --vermelho: #ff4466;
+    --azul: #4488ff;
+    --roxo: #aa44ff;
+    --texto: #c8d8e8;
+    --texto2: #7a90b0;
+    --borda: #1e2d4a;
+    --borda2: #2a3f60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--texto);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 50px 20px 36px;
+    border-bottom: 1px solid var(--borda2);
+  }
+
+  .header-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--verde);
+    letter-spacing: 4px;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 5vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0,255,136,.35);
+  }
+
+  header h1 span { color: var(--verde); }
+
+  .header-sub {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--texto2);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── ABAS ── */
+  .abas-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,.97);
+    border-bottom: 1px solid var(--borda2);
+    backdrop-filter: blur(10px);
+    overflow-x: auto;
+    padding: 0 16px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .aba-btn {
+    padding: 16px 20px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--texto2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .3s;
+  }
+
+  .aba-btn:hover { color: var(--texto); }
+
+  .aba-btn.ativa {
+    color: var(--verde);
+    border-bottom-color: var(--verde);
+  }
+
+  /* ── CONTEÚDO DAS ABAS ── */
+  .aba-conteudo {
+    display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    animation: fadeIn .35s ease;
+  }
+
+  .aba-conteudo.ativa { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ── TÍTULOS DE SEÇÃO ── */
+  .sec-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 900;
+    color: var(--verde);
+    border-left: 4px solid var(--verde);
+    padding-left: 16px;
+    margin-bottom: 6px;
+    text-shadow: 0 0 15px rgba(0,255,136,.3);
+  }
+
+  .sec-sub {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--texto2);
+    margin-bottom: 28px;
+    padding-left: 20px;
+  }
+
+  /* ── GRID DE CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--borda2);
+    border-radius: 12px;
+    padding: 22px 20px;
+    position: relative;
+    transition: transform .25s, border-color .25s;
+  }
+
+  .card:hover { transform: translateY(-3px); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .card.amarelo::before { background: var(--dourado); }
+  .card.verde::before { background: var(--verde); }
+  .card.vermelho::before { background: var(--vermelho); }
+  .card.azul::before { background: var(--azul); }
+  .card.roxo::before { background: var(--roxo); }
+
+  .card-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    opacity: .7;
+  }
+
+  .card.amarelo .card-tag { color: var(--dourado); }
+  .card.verde .card-tag { color: var(--verde); }
+  .card.vermelho .card-tag { color: var(--vermelho); }
+  .card.azul .card-tag { color: var(--azul); }
+  .card.roxo .card-tag { color: var(--roxo); }
+
+  .card-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .card-texto {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--texto);
+  }
+
+  .card-texto strong { color: var(--dourado); }
+  .card-texto code {
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(255,255,255,.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--verde);
+  }
+
+  .pin {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 12px;
+    height: 12px;
+    background: var(--vermelho);
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(255,68,102,.6);
+  }
+
+  /* ── WIDE CARD (largura total) ── */
+  .wide-card {
+    background: var(--card);
+    border: 1px solid var(--borda2);
+    border-left: 4px solid var(--dourado);
+    border-radius: 0 12px 12px 0;
+    padding: 22px 24px;
+    margin-bottom: 28px;
+  }
+
+  .wide-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dourado);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .wide-card li, .wide-card p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--texto);
+    margin-bottom: 6px;
+  }
+
+  .wide-card strong { color: var(--verde); }
+  .wide-card code {
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(255,255,255,.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--verde);
+    font-size: 14px;
+  }
+
+  /* ── FLIP CARDS ── */
+  .flip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .flip-card {
+    height: 160px;
+    perspective: 800px;
+    cursor: pointer;
+  }
+
+  .flip-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .5s;
+    border-radius: 12px;
+  }
+
+  .flip-card.virado .flip-inner { transform: rotateY(180deg); }
+
+  .flip-frente, .flip-verso {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .flip-frente {
+    background: var(--card2);
+    border: 1px solid var(--borda2);
+  }
+
+  .flip-frente .flip-emoji { font-size: 28px; margin-bottom: 10px; }
+  .flip-frente .flip-nome {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .flip-verso {
+    background: var(--card);
+    border: 1px solid var(--verde);
+    transform: rotateY(180deg);
+  }
+
+  .flip-verso .flip-def {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--texto);
+  }
+
+  .flip-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--texto2);
+    text-align: center;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  /* ── POST-IT DICA ── */
+  .post-it {
+    background: #c9a227;
+    color: #2a1a00;
+    border-radius: 2px;
+    padding: 18px 20px;
+    position: relative;
+    box-shadow: 4px 4px 12px rgba(0,0,0,.5);
+    transform: rotate(-0.8deg);
+    margin-bottom: 20px;
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .post-it .pin-topo {
+    position: absolute;
+    top: -8px;
+    left: 22px;
+    font-size: 18px;
+  }
+
+  .post-it strong { font-weight: 700; }
+
+  .post-its-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  /* ── PEGADINHAS ── */
+  .pegadinhas-box {
+    background: rgba(255,68,102,.07);
+    border: 1px solid rgba(255,68,102,.3);
+    border-left: 5px solid var(--vermelho);
+    border-radius: 0 10px 10px 0;
+    padding: 22px 24px;
+    margin-bottom: 36px;
+  }
+
+  .peg-titulo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--vermelho);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  .peg-item {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .peg-item::before {
+    content: '⚠';
+    position: absolute;
+    left: 0;
+    color: var(--vermelho);
+  }
+
+  .peg-item strong { color: var(--dourado); }
+
+  /* ── FÓRMULA DESTAQUE ── */
+  .formula-box {
+    background: rgba(0,255,136,.07);
+    border: 1px solid rgba(0,255,136,.25);
+    border-radius: 10px;
+    padding: 20px 24px;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .formula-tex {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--verde);
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(0,255,136,.4);
+  }
+
+  .formula-label {
+    font-size: 13px;
+    color: var(--texto2);
+    margin-top: 8px;
+  }
+
+  /* ── TABELA ── */
+  .tabela-wrap {
+    overflow-x: auto;
+    margin-bottom: 28px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th {
+    background: var(--card2);
+    color: var(--verde);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--verde);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borda);
+    color: var(--texto);
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  td strong { color: var(--dourado); }
+
+  /* ── GLOSSÁRIO ── */
+  .glossario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .gloss-item {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .gloss-termo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--verde);
+    margin-bottom: 6px;
+  }
+
+  .gloss-def {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--texto2);
+  }
+
+  @media (max-width: 600px) {
+    .aba-btn { padding: 14px 14px; font-size: 10px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .flip-grid { grid-template-columns: repeat(2, 1fr); }
+    .post-its-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">// 9º ANO · MATEMÁTICA · AV01</div>
+  <h1>RESUMO <span>INTERATIVO</span></h1>
+  <div class="header-sub">Equações do 2º grau &amp; Sistemas · Callis Matemática 9</div>
+</header>
+
+<!-- ABAS -->
+<div class="abas-wrap">
+  <button class="aba-btn ativa" onclick="mudarAba(0)">01 · FORMA RESOLUTIVA</button>
+  <button class="aba-btn" onclick="mudarAba(1)">02 · BHASKARA &amp; Δ</button>
+  <button class="aba-btn" onclick="mudarAba(2)">03 · SOMA &amp; PRODUTO</button>
+  <button class="aba-btn" onclick="mudarAba(3)">04 · SISTEMAS 2º GRAU</button>
+  <button class="aba-btn" onclick="mudarAba(4)">05 · GLOSSÁRIO</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 1 — FORMA RESOLUTIVA
+══════════════════════════════════════════ -->
+<div class="aba-conteudo ativa" id="aba-0">
+
+  <div class="sec-titulo">Equação Completa do 2º Grau</div>
+  <div class="sec-sub">ax² + bx + c = 0, com a ≠ 0, b ≠ 0 e c ≠ 0</div>
+
+  <div class="cards-grid">
+    <div class="card verde">
+      <div class="pin"></div>
+      <div class="card-tag">💡 CONCEITO</div>
+      <div class="card-titulo">Equação Completa</div>
+      <div class="card-texto">Uma equação do 2º grau é <strong>completa</strong> quando os três coeficientes <strong>a, b e c</strong> são todos diferentes de zero. Quando b = 0 ou c = 0, é chamada de <strong>incompleta</strong>.</div>
+    </div>
+    <div class="card amarelo">
+      <div class="pin"></div>
+      <div class="card-tag">📐 ESTRATÉGIA 1</div>
+      <div class="card-titulo">Trinômio Quadrado Perfeito</div>
+      <div class="card-texto">Funciona quando a equação pode ser escrita como <code>(x + k)² = 0</code>. Resultado: <strong>duas raízes reais iguais</strong>.<br><br>Ex: x² + 4x + 4 = (x+2)² = 0 → x = −2</div>
+    </div>
+    <div class="card azul">
+      <div class="pin"></div>
+      <div class="card-tag">🔍 EQUAÇÃO PRODUTO</div>
+      <div class="card-titulo">Fatoração</div>
+      <div class="card-texto">Após fatorar, a equação vira um <strong>produto de dois fatores igual a zero</strong>. Se A · B = 0, então A = 0 ou B = 0. Isso nos dá as raízes individualmente.</div>
+    </div>
+    <div class="card roxo">
+      <div class="pin"></div>
+      <div class="card-tag">🧩 PRODUTOS NOTÁVEIS</div>
+      <div class="card-titulo">Quadrado da Soma e Diferença</div>
+      <div class="card-texto"><code>(a+b)² = a² + 2ab + b²</code><br><code>(a−b)² = a² − 2ab + b²</code><br><br>Reconhecer esses padrões é a chave para identificar trinômios perfeitos.</div>
+    </div>
+  </div>
+
+  <div class="wide-card">
+    <div class="wide-titulo">🗺 QUANDO USAR CADA ESTRATÉGIA</div>
+    <ul style="list-style:none; padding:0;">
+      <li>✦ <strong>Trinômio quadrado perfeito:</strong> quando identifica visualmente (a±b)² = 0</li>
+      <li>✦ <strong>Bhaskara:</strong> para qualquer equação completa — método universal</li>
+      <li>✦ <strong>Soma e produto:</strong> quando os coeficientes são inteiros simples e as raízes são fáceis de "adivinhar"</li>
+      <li>✦ <strong>Regra geral:</strong> se a raiz não é inteira ou simples, Bhaskara é a melhor opção</li>
+    </ul>
+  </div>
+
+  <div class="peg-titulo" style="font-family:'Orbitron',monospace; color:var(--vermelho); margin-bottom:16px;">⚠ ALERTAS DE PEGADINHA</div>
+  <div class="pegadinhas-box">
+    <div class="peg-item"><strong>Equação incompleta não é "sem solução":</strong> tem solução, só usa método diferente (fatoração ou raiz quadrada).</div>
+    <div class="peg-item"><strong>Raiz dupla ≠ sem raiz:</strong> quando Δ = 0, há duas raízes IGUAIS, não zero raízes.</div>
+    <div class="peg-item"><strong>Toda equação de grau 2 exige a ≠ 0</strong> — se a = 0, vira equação do 1º grau.</div>
+    <div class="peg-item"><strong>(a+b)² ≠ a² + b²</strong> — nunca esqueça o termo 2ab do meio!</div>
+  </div>
+
+  <div class="post-its-wrap">
+    <div class="post-it" style="transform:rotate(1.2deg)">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Dica de prova</strong><br>
+      Para verificar se é trinômio perfeito: calcule √a e √c. Se 2·√a·√c = b, é perfeito!<br>
+      Ex: x² + 6x + 9 → √1=1, √9=3, 2·1·3 = 6 = b ✓
+    </div>
+    <div class="post-it" style="transform:rotate(-1.5deg)">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Macete</strong><br>
+      Equação incompleta com c = 0: coloque x em evidência!<br>
+      3x² − 5x = 0 → x(3x − 5) = 0 → x = 0 ou x = 5/3
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 2 — BHASKARA E DISCRIMINANTE
+══════════════════════════════════════════ -->
+<div class="aba-conteudo" id="aba-1">
+
+  <div class="sec-titulo">Fórmula de Bhaskara</div>
+  <div class="sec-sub">O método universal para equações do 2º grau</div>
+
+  <div class="formula-box">
+    <div class="formula-tex">x = ( −b ± √Δ ) / 2a</div>
+    <div class="formula-label">onde Δ = b² − 4·a·c</div>
+  </div>
+
+  <div class="formula-box" style="border-color:rgba(255,215,0,.25); background:rgba(255,215,0,.05); margin-top:16px;">
+    <div class="formula-tex" style="color:var(--dourado)">x₁ = (−b + √Δ) / 2a &nbsp;&nbsp; x₂ = (−b − √Δ) / 2a</div>
+    <div class="formula-label">As duas raízes da equação</div>
+  </div>
+
+  <br>
+
+  <div class="sec-titulo" style="font-size:18px; margin-top:10px;">O Discriminante Δ (delta)</div>
+  <div class="sec-sub">O "termômetro" das raízes</div>
+
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>VALOR DE Δ</th>
+          <th>NÚMERO DE RAÍZES</th>
+          <th>TIPO</th>
+          <th>EXEMPLO</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--verde)">Δ &gt; 0</strong></td>
+          <td>Duas raízes reais</td>
+          <td>Distintas (x₁ ≠ x₂)</td>
+          <td>x² + 2x − 8 = 0 (Δ = 36)</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--dourado)">Δ = 0</strong></td>
+          <td>Duas raízes reais</td>
+          <td>Iguais (x₁ = x₂)</td>
+          <td>x² − 10x + 25 = 0 (Δ = 0)</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--vermelho)">Δ &lt; 0</strong></td>
+          <td>Nenhuma raiz real</td>
+          <td>Raízes imaginárias</td>
+          <td>x² + x + 1 = 0 (Δ = −3)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="wide-card" style="border-left-color:var(--azul)">
+    <div class="wide-titulo" style="color:var(--azul)">📋 PASSOS PARA APLICAR BHASKARA</div>
+    <p><strong>1º passo:</strong> Identificar os coeficientes a, b e c na equação ax² + bx + c = 0</p>
+    <p><strong>2º passo:</strong> Calcular o discriminante: <code>Δ = b² − 4·a·c</code></p>
+    <p><strong>3º passo:</strong> Se Δ ≥ 0, calcular as raízes: <code>x = (−b ± √Δ) / 2a</code></p>
+    <p><strong>Verificação:</strong> Substituir x₁ e x₂ na equação original — o resultado deve ser zero.</p>
+  </div>
+
+  <div class="flip-hint">// CLIQUE NOS CARDS PARA VER OS EXEMPLOS //</div>
+  <div class="flip-grid">
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">🔵</div>
+          <div class="flip-nome">Δ &gt; 0<br>Duas raízes distintas</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def">x² + 5x + 6 = 0<br>Δ = 25 − 24 = 1<br>x = (−5 ± 1)/2<br><strong>x₁ = −2 e x₂ = −3</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">🟡</div>
+          <div class="flip-nome">Δ = 0<br>Raiz dupla</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def">x² − 6x + 9 = 0<br>Δ = 36 − 36 = 0<br>x = 6/2<br><strong>x₁ = x₂ = 3</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">🔴</div>
+          <div class="flip-nome">Δ &lt; 0<br>Sem raiz real</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def">5x² − 3x + 2 = 0<br>Δ = 9 − 40 = −31<br>Δ &lt; 0 →<br><strong>Sem raízes reais!</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">🟢</div>
+          <div class="flip-nome">Exerc. 26<br>do livro</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def">x² − 12x + 20 = 0<br>Δ = 144 − 80 = 64<br>x = (12 ± 8)/2<br><strong>x₁ = 10 e x₂ = 2</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pegadinhas-box">
+    <div class="peg-titulo">⚠ ALERTAS DE PEGADINHA</div>
+    <div class="peg-item"><strong>b negativo na fórmula:</strong> −b de um b negativo fica positivo! Se b = −5, então −b = +5.</div>
+    <div class="peg-item"><strong>4·a·c com sinais:</strong> se a = 4 e c = −1, então 4ac = 4·4·(−1) = −16, e Δ = b² − (−16) = b² + 16.</div>
+    <div class="peg-item"><strong>Dividir tudo por 2a:</strong> tanto −b+√Δ quanto −b−√Δ devem ser divididos por 2a (não só √Δ).</div>
+    <div class="peg-item"><strong>Quando Δ &lt; 0:</strong> não existe raiz real — diga "S = {}" (conjunto vazio), não invente um número.</div>
+  </div>
+
+  <div class="post-its-wrap">
+    <div class="post-it">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Dica de prova</strong><br>
+      Antes de calcular tudo, já calcule Δ e analise: se for negativo, pare! A equação não tem raiz real e você não precisa continuar.
+    </div>
+    <div class="post-it" style="transform:rotate(-1deg)">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Macete do Bhaskara</strong><br>
+      "Menos b, mais ou menos raiz de delta, sobre dois a"<br>
+      Repita em voz alta até memorizar!
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 3 — SOMA E PRODUTO
+══════════════════════════════════════════ -->
+<div class="aba-conteudo" id="aba-2">
+
+  <div class="sec-titulo">Soma e Produto das Raízes</div>
+  <div class="sec-sub">Uma atalho poderoso para resolver e escrever equações</div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px;">
+    <div class="formula-box">
+      <div class="formula-tex">S = −b / a</div>
+      <div class="formula-label">Soma das raízes: x₁ + x₂</div>
+    </div>
+    <div class="formula-box" style="border-color:rgba(255,215,0,.25); background:rgba(255,215,0,.05);">
+      <div class="formula-tex" style="color:var(--dourado)">P = c / a</div>
+      <div class="formula-label">Produto das raízes: x₁ · x₂</div>
+    </div>
+  </div>
+
+  <div class="formula-box" style="border-color:rgba(170,68,255,.3); background:rgba(170,68,255,.05);">
+    <div class="formula-tex" style="color:var(--roxo); font-size:18px;">Equação com raízes conhecidas: x² − Sx + P = 0</div>
+    <div class="formula-label">Quando a = 1</div>
+  </div>
+
+  <br>
+
+  <div class="cards-grid">
+    <div class="card verde">
+      <div class="card-tag">💡 QUANDO USAR</div>
+      <div class="card-titulo">Método Ideal Para...</div>
+      <div class="card-texto">Equações com <strong>coeficientes inteiros simples</strong> onde as raízes são facilmente identificáveis. Também muito útil para <strong>escrever a equação</strong> quando você já sabe as raízes.</div>
+    </div>
+    <div class="card amarelo">
+      <div class="card-tag">📋 EXEMPLO 1</div>
+      <div class="card-titulo">x² − 10x + 21 = 0</div>
+      <div class="card-texto">S = −(−10)/1 = <strong>10</strong><br>P = 21/1 = <strong>21</strong><br>Procuro: soma 10, produto 21<br>→ 3 e 7 (3+7=10, 3×7=21)<br>∴ <strong>x₁ = 3, x₂ = 7</strong></div>
+    </div>
+    <div class="card azul">
+      <div class="card-tag">📋 EXEMPLO 2</div>
+      <div class="card-titulo">Raízes 1 e 2 → Equação</div>
+      <div class="card-texto">S = 1 + 2 = <strong>3</strong><br>P = 1 × 2 = <strong>2</strong><br>Equação: x² − 3x + 2 = 0<br>Verificação: (x−1)(x−2) = x² − 3x + 2 ✓</div>
+    </div>
+    <div class="card roxo">
+      <div class="card-tag">🎯 EX. 21 DO LIVRO</div>
+      <div class="card-titulo">Raízes 2 e 3 em x² + kx + 6</div>
+      <div class="card-texto">S = 2+3 = 5 → −k = 5 → <strong>k = −5</strong><br>P = 2×3 = 6 = c/a = 6/1 ✓<br>Equação: x² − 5x + 6 = 0</div>
+    </div>
+    <div class="card vermelho">
+      <div class="card-tag">🎯 EX. 22 DO LIVRO</div>
+      <div class="card-titulo">Primos consecutivos em x²+px+q</div>
+      <div class="card-texto">Primos positivos consecutivos: 2 e 3<br>S = 5 → p = −5<br>P = 6 → q = 6<br><strong>(p+q)² = (−5+6)² = 1</strong></div>
+    </div>
+    <div class="card amarelo">
+      <div class="card-tag">🎯 EX. 11 DO LIVRO</div>
+      <div class="card-titulo">Escrever com raízes −8 e 5</div>
+      <div class="card-texto">S = −8+5 = <strong>−3</strong><br>P = −8×5 = <strong>−40</strong><br>Equação: x² − (−3)x + (−40) = 0<br><strong>x² + 3x − 40 = 0</strong></div>
+    </div>
+  </div>
+
+  <div class="wide-card">
+    <div class="wide-titulo">📊 RESOLUÇÃO DE EQUAÇÕES INCOMPLETAS POR SOMA E PRODUTO</div>
+    <p>Mesmo equações <strong>incompletas</strong> (b = 0 ou c = 0) podem ser resolvidas por soma e produto:</p>
+    <br>
+    <p>• <strong>c = 0</strong> (ex: x² − 3x = 0): P = 0 → um dos números deve ser 0. S = 3 → os números são <strong>0 e 3</strong>.</p>
+    <p>• <strong>b = 0</strong> (ex: x² − 25 = 0): S = 0 → números opostos. P = −25 → são <strong>5 e −5</strong>.</p>
+  </div>
+
+  <div class="pegadinhas-box">
+    <div class="peg-titulo">⚠ ALERTAS DE PEGADINHA</div>
+    <div class="peg-item"><strong>S = −b/a, não b/a:</strong> o sinal negativo faz toda a diferença! Em x² − 7x + 12, S = −(−7)/1 = +7.</div>
+    <div class="peg-item"><strong>Quando a ≠ 1:</strong> lembre de dividir por "a"! Em 2x² − 6x + 4 = 0: S = 6/2 = 3, P = 4/2 = 2.</div>
+    <div class="peg-item"><strong>Soma e produto não funciona bem</strong> quando as raízes são irracionais ou fracionárias complexas — use Bhaskara nesses casos.</div>
+  </div>
+
+  <div class="post-its-wrap">
+    <div class="post-it">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Dica de prova</strong><br>
+      Para escrever a equação com raízes conhecidas: SEMPRE coloque o sinal de menos antes de S na fórmula x² − Sx + P = 0!
+    </div>
+    <div class="post-it" style="transform:rotate(1.3deg)">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Ex. 15 do livro</strong><br>
+      Raízes −3 e −7, a = 2:<br>
+      S = −10, P = 21<br>
+      2x² − 2(−10)x + 2(21) = 0<br>
+      → 2x² + 20x + 42 = 0
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 4 — SISTEMAS DO 2º GRAU
+══════════════════════════════════════════ -->
+<div class="aba-conteudo" id="aba-3">
+
+  <div class="sec-titulo">Sistemas de Equações do 2º Grau</div>
+  <div class="sec-sub">Quando duas equações trabalham juntas para achar os valores de x e y</div>
+
+  <div class="wide-card" style="border-left-color:var(--verde)">
+    <div class="wide-titulo" style="color:var(--verde)">💡 O QUE É UM SISTEMA DO 2º GRAU?</div>
+    <p>Um sistema de equações do 2º grau é aquele que apresenta <strong>pelo menos uma equação de grau 2</strong>. O conjunto solução é formado por <strong>pares ordenados (x, y)</strong> que satisfazem simultaneamente todas as equações do sistema.</p>
+    <br>
+    <p>Como cada equação de grau 2 pode ter até 2 soluções, o sistema pode ter no máximo <strong>4 pares ordenados</strong> como solução.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card verde">
+      <div class="card-tag">🔄 MÉTODO 1</div>
+      <div class="card-titulo">Substituição</div>
+      <div class="card-texto"><strong>1.</strong> Isolar uma variável na equação mais simples<br><strong>2.</strong> Substituir na outra equação<br><strong>3.</strong> Resolver a equação do 2º grau resultante<br><strong>4.</strong> Encontrar os pares (x,y)</div>
+    </div>
+    <div class="card azul">
+      <div class="card-tag">➕ MÉTODO 2</div>
+      <div class="card-titulo">Adição</div>
+      <div class="card-texto"><strong>1.</strong> Somar as equações para eliminar uma variável<br><strong>2.</strong> Resolver a equação resultante<br><strong>3.</strong> Substituir os valores para achar a outra variável<br><strong>Ideal quando:</strong> termos se anulam diretamente</div>
+    </div>
+  </div>
+
+  <div class="wide-card">
+    <div class="wide-titulo">📋 EXEMPLO COMPLETO — MÉTODO DA SUBSTITUIÇÃO</div>
+    <p><strong>Sistema:</strong> { x · y = 24 / 2x + 2y = 20 }</p>
+    <br>
+    <p><strong>Da equação II:</strong> y = 10 − x</p>
+    <p><strong>Substituindo em I:</strong> x(10 − x) = 24 → 10x − x² = 24 → −x² + 10x − 24 = 0 → x² − 10x + 24 = 0</p>
+    <p><strong>Δ</strong> = 100 − 96 = 4 → x = (10 ± 2)/2 → <strong>x₁ = 6</strong> e <strong>x₂ = 4</strong></p>
+    <p><strong>Se x = 6:</strong> y = 10 − 6 = 4 → par (6, 4)</p>
+    <p><strong>Se x = 4:</strong> y = 10 − 4 = 6 → par (4, 6)</p>
+    <p><strong>Conclusão:</strong> S = {(6,4); (4,6)} — a sala tem 6m × 4m</p>
+  </div>
+
+  <div class="wide-card" style="border-left-color:var(--roxo)">
+    <div class="wide-titulo" style="color:var(--roxo)">📋 EXEMPLO COMPLETO — MÉTODO DA ADIÇÃO</div>
+    <p><strong>Sistema:</strong> { x² + y² = 25 / x − y² = −13 }</p>
+    <br>
+    <p><strong>Somando as equações:</strong> x² + y² + x − y² = 25 + (−13)</p>
+    <p>→ x² + x = 12 → x² + x − 12 = 0</p>
+    <p><strong>Δ</strong> = 1 + 48 = 49 → x = (−1 ± 7)/2 → <strong>x₁ = 3</strong> e <strong>x₂ = −4</strong></p>
+    <p>Se x = 3: y² = 3 + 13 = 16 → y = ±4 → pares (3, 4) e (3, −4)</p>
+    <p>Se x = −4: y² = −4 + 13 = 9 → y = ±3 → pares (−4, 3) e (−4, −3)</p>
+    <p><strong>S = {(3,4); (3,−4); (−4,3); (−4,−3)}</strong></p>
+  </div>
+
+  <div class="flip-hint">// CLIQUE PARA VER EXEMPLOS DE PROBLEMAS //</div>
+  <div class="flip-grid">
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">📐</div>
+          <div class="flip-nome">Área e Perímetro</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def" style="font-size:12px;">Retângulo: área = x·y, perímetro = 2x+2y → monte { x·y = A / x+y = P/2 } e resolva por substituição.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">🔢</div>
+          <div class="flip-nome">Soma de Quadrados</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def" style="font-size:12px;">{ x²+y² = 61 / x²−y² = 11 } → somando: 2x² = 72 → x = ±6. Subtituindo para achar y. (Ex. 11)</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">💰</div>
+          <div class="flip-nome">Problema de Divisão</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def" style="font-size:12px;">Mesa de ping-pong R$360: { x·y = 360 / (x−4)(y+15) = 360 } — quando 4 desistem, cada um paga R$15 a mais.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('virado')">
+      <div class="flip-inner">
+        <div class="flip-frente">
+          <div class="flip-emoji">⚡</div>
+          <div class="flip-nome">Sistema com x·y</div>
+        </div>
+        <div class="flip-verso">
+          <div class="flip-def" style="font-size:12px;">x · y = 6 já é equação de grau 2! Pois ao expandir, a soma dos expoentes é 1+1 = 2. Não se engane!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pegadinhas-box">
+    <div class="peg-titulo">⚠ ALERTAS DE PEGADINHA</div>
+    <div class="peg-item"><strong>x · y = k é grau 2:</strong> a equação tem grau 2 porque os expoentes de x e y somam 2, mesmo sem aparecer x² ou y².</div>
+    <div class="peg-item"><strong>Não pare no primeiro par:</strong> sistemas do 2º grau podem ter até 4 soluções. Sempre continue e verifique todas as possibilidades.</div>
+    <div class="peg-item"><strong>Verifique nas duas equações:</strong> um par que satisfaz só uma equação não é solução do sistema.</div>
+    <div class="peg-item"><strong>Conjunto vazio é possível:</strong> se Δ &lt; 0 na equação resultante, o sistema não tem solução real.</div>
+  </div>
+
+  <div class="post-its-wrap">
+    <div class="post-it">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Dica de prova</strong><br>
+      Para problemas de dimensões: identifique as duas informações (área e perímetro, ou soma e produto) e monte o sistema. O semi-perímetro x + y é sempre mais fácil de trabalhar que o perímetro inteiro 2x + 2y!
+    </div>
+    <div class="post-it" style="transform:rotate(-1.2deg)">
+      <span class="pin-topo">📌</span>
+      <strong>⚡ Dica de prova</strong><br>
+      Quando uma equação é linear (grau 1), SEMPRE use substituição — é muito mais rápido do que tentar usar adição!
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 5 — GLOSSÁRIO
+══════════════════════════════════════════ -->
+<div class="aba-conteudo" id="aba-4">
+
+  <div class="sec-titulo">Glossário — Termos da Prova</div>
+  <div class="sec-sub">Conheça todos os termos que podem aparecer nas questões</div>
+
+  <div class="glossario-grid">
+    <div class="gloss-item">
+      <div class="gloss-termo">DISCRIMINANTE (Δ)</div>
+      <div class="gloss-def">Expressão b² − 4ac que determina quantas raízes reais a equação possui. Δ &gt; 0: duas raízes distintas; Δ = 0: raiz dupla; Δ &lt; 0: sem raízes reais.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">RAÍZES DA EQUAÇÃO</div>
+      <div class="gloss-def">Os valores de x que tornam a equação verdadeira (resultado = 0). Também chamados de zeros da equação ou conjunto solução.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">TRINÔMIO QUADRADO PERFEITO</div>
+      <div class="gloss-def">Trinômio que pode ser escrito como (a ± b)². Exemplo: x² + 6x + 9 = (x+3)². A equação resultante tem raiz dupla.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">EQUAÇÃO PRODUTO</div>
+      <div class="gloss-def">Forma (x − x₁)(x − x₂) = 0. Se um produto é zero, ao menos um dos fatores é zero — isso nos dá as raízes.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">COEFICIENTES a, b, c</div>
+      <div class="gloss-def">Em ax² + bx + c = 0: "a" é o coeficiente do termo quadrático, "b" do linear e "c" o termo independente. Sempre a ≠ 0.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">CONJUNTO SOLUÇÃO</div>
+      <div class="gloss-def">O conjunto de todos os valores que satisfazem a equação. Notação: S = {x₁, x₂}. Pode ser vazio: S = {} quando Δ &lt; 0.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">SISTEMA DE EQUAÇÕES</div>
+      <div class="gloss-def">Conjunto de equações que devem ser satisfeitas simultaneamente. A solução são pares ordenados (x, y) que satisfazem todas as equações.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">PARES ORDENADOS</div>
+      <div class="gloss-def">A solução de um sistema com duas incógnitas, escrita como (x, y). A ordem importa: (3, 4) ≠ (4, 3).</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">FÓRMULA DE BHASKARA</div>
+      <div class="gloss-def">x = (−b ± √Δ) / 2a. Método criado pelo matemático indiano Bhaskara Akaria (1114–1185), baseado no método de completar quadrados.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">MÉTODO DA SUBSTITUIÇÃO</div>
+      <div class="gloss-def">Isolar uma variável em uma equação e substituir na outra. Ideal quando há uma equação linear no sistema.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">MÉTODO DA ADIÇÃO</div>
+      <div class="gloss-def">Somar as equações do sistema para eliminar uma variável. Funciona melhor quando os coeficientes de uma variável se opõem.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">RAIZ DUPLA</div>
+      <div class="gloss-def">Quando Δ = 0, as duas raízes da equação são iguais. Diz-se que a equação tem uma "raiz dupla" ou "duas raízes coincidentes".</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">EQUAÇÃO INCOMPLETA</div>
+      <div class="gloss-def">Equação do 2º grau onde b = 0 ou c = 0 (ou ambos). Pode ser resolvida por métodos mais simples que Bhaskara.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-termo">SEMI-PERÍMETRO</div>
+      <div class="gloss-def">Metade do perímetro de uma figura: (x + y) para um retângulo de lados x e y. Muito usado em problemas de sistemas do 2º grau.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function mudarAba(n){
+    document.querySelectorAll('.aba-btn').forEach((b,i) => b.classList.toggle('ativa', i===n));
+    document.querySelectorAll('.aba-conteudo').forEach((c,i) => c.classList.toggle('ativa', i===n));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

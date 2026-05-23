@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado — Matemática 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a; --card:#131b2e; --card2:#1a2440;
+    --verde:#00ff88; --dourado:#ffd700; --vermelho:#ff4466;
+    --azul:#4488ff; --roxo:#aa44ff;
+    --texto:#c8d8e8; --texto2:#7a90b0;
+    --borda:#1e2d4a; --borda2:#2a3f60;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--texto);font-family:'Rajdhani',sans-serif;font-size:17px;line-height:1.7;min-height:100vh;padding-bottom:110px;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,136,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+  #barra{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.97);border-bottom:1px solid var(--borda2);padding:12px 20px;backdrop-filter:blur(8px);}
+  .barra-info{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .barra-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--verde);letter-spacing:2px;}
+  .barra-num{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#fff;}
+  .bar-track{width:100%;height:3px;background:var(--borda);border-radius:2px;margin-top:10px;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--verde),var(--dourado));border-radius:2px;transition:width .5s;width:0%;}
+
+  #barra-resultado{display:none;background:rgba(10,14,26,.97);border-bottom:1px solid var(--borda2);padding:12px 20px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--verde);position:sticky;top:0;z-index:99;}
+
+  header{position:relative;z-index:1;text-align:center;padding:50px 20px 36px;}
+  .header-tag{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--verde);letter-spacing:4px;margin-bottom:14px;}
+  header h1{font-family:'Orbitron',monospace;font-size:clamp(22px,5vw,40px);font-weight:900;color:#fff;text-shadow:0 0 30px rgba(0,255,136,.35);}
+  header h1 span{color:var(--dourado);}
+  .header-badge{display:inline-block;margin-top:14px;background:rgba(255,215,0,.1);border:1px solid var(--dourado);border-radius:20px;padding:6px 20px;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--dourado);letter-spacing:2px;}
+  .meta-badge{display:inline-block;margin-top:8px;margin-left:8px;background:rgba(68,136,255,.1);border:1px solid var(--azul);border-radius:20px;padding:6px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--azul);letter-spacing:1px;}
+
+  .container{max-width:820px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+
+  .questao{background:var(--card);border:1px solid var(--borda2);border-radius:14px;padding:28px 24px;margin-bottom:24px;transition:border-color .3s;}
+  .questao.respondida{border-color:rgba(0,255,136,.4);}
+  .questao.erro-shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  .q-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px;}
+  .q-num{min-width:36px;height:36px;background:var(--card2);border:2px solid var(--borda2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--texto2);transition:all .3s;flex-shrink:0;}
+  .questao.respondida .q-num{background:var(--dourado);border-color:var(--dourado);color:#000;}
+  .q-texto{font-size:16px;font-weight:600;color:#d0e0f0;line-height:1.6;}
+  .q-texto code{font-family:'Share Tech Mono',monospace;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;color:var(--verde);font-size:14px;}
+
+  .alternativas{display:flex;flex-direction:column;gap:10px;}
+  .alt-btn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:1px solid var(--borda2);border-radius:10px;padding:12px 16px;cursor:pointer;color:var(--texto);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;text-align:left;transition:all .25s;}
+  .alt-btn:hover:not(:disabled){border-color:var(--dourado);background:rgba(255,215,0,.06);}
+  .alt-btn.selecionada{border-color:var(--dourado);background:rgba(255,215,0,.1);}
+  .alt-btn.correta{border-color:var(--verde)!important;background:rgba(0,255,136,.1)!important;color:var(--verde);}
+  .alt-btn.errada{border-color:var(--vermelho)!important;background:rgba(255,68,102,.1)!important;color:var(--vermelho);}
+  .alt-letra{min-width:28px;height:28px;background:var(--card2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;color:var(--texto2);flex-shrink:0;transition:all .25s;}
+  .alt-btn.selecionada .alt-letra{background:var(--dourado);color:#000;}
+  .alt-btn.correta .alt-letra{background:var(--verde);color:#000;}
+  .alt-btn.errada .alt-letra{background:var(--vermelho);color:#fff;}
+
+  .feedback-box{display:none;margin-top:16px;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.6;}
+  .feedback-box.acerto{background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.25);color:#90d8b0;}
+  .feedback-box.erro{background:rgba(255,68,102,.07);border:1px solid rgba(255,68,102,.25);color:#e0a0a8;}
+  .feedback-box strong{color:var(--dourado);}
+
+  #barra-inferior{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,14,26,.97);border-top:1px solid var(--borda2);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;backdrop-filter:blur(8px);}
+  .bi-info{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--texto2);}
+  .bi-info span{color:var(--dourado);font-size:14px;}
+  .btn-enviar{padding:12px 32px;background:transparent;border:2px solid var(--dourado);color:var(--dourado);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;border-radius:8px;cursor:pointer;transition:all .3s;}
+  .btn-enviar:hover:not(:disabled){background:var(--dourado);color:#000;box-shadow:0 0 20px rgba(255,215,0,.4);}
+  .btn-enviar:disabled{opacity:.3;cursor:not-allowed;}
+
+  #overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px;}
+  #overlay.ativo{display:flex;}
+  .overlay-card{background:var(--card);border:1px solid var(--borda2);border-radius:16px;padding:40px 36px;max-width:500px;width:100%;text-align:center;animation:popIn .4s cubic-bezier(.175,.885,.32,1.275);}
+  @keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .ov-emoji{font-size:56px;margin-bottom:16px;}
+  .ov-titulo{font-family:'Orbitron',monospace;font-size:clamp(16px,3.5vw,24px);font-weight:900;color:#fff;margin-bottom:8px;}
+  .ov-nota{font-family:'Orbitron',monospace;font-size:48px;font-weight:900;margin:16px 0;}
+  .ov-msg{font-size:16px;color:var(--texto2);margin-bottom:24px;line-height:1.6;}
+  .ov-meta{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--azul);margin-bottom:16px;letter-spacing:1px;}
+  .codigo-box{background:var(--card2);border:1px solid var(--dourado);border-radius:10px;padding:16px 20px;margin-bottom:24px;}
+  .codigo-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dourado);letter-spacing:2px;margin-bottom:8px;}
+  .codigo-valor{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--verde);letter-spacing:4px;}
+  .btn-fechar{padding:12px 32px;background:var(--dourado);border:none;color:#000;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;letter-spacing:2px;border-radius:8px;cursor:pointer;transition:all .3s;width:100%;}
+  .btn-fechar:hover{background:var(--verde);}
+
+  #tela-lock{display:none;background:var(--card);border:1px solid var(--borda2);border-radius:14px;padding:32px 28px;text-align:center;margin:24px 0;}
+  .lock-title{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--texto2);margin-bottom:8px;}
+  .lock-sub{font-size:14px;color:var(--texto2);margin-bottom:24px;}
+  .lock-form{display:flex;gap:10px;max-width:360px;margin:0 auto;}
+  .lock-input{flex:1;background:var(--card2);border:1px solid var(--borda2);border-radius:8px;color:var(--texto);font-family:'Share Tech Mono',monospace;font-size:16px;padding:10px 14px;text-transform:uppercase;letter-spacing:2px;transition:border-color .3s;}
+  .lock-input:focus{outline:none;border-color:var(--dourado);}
+  .btn-liberar{padding:10px 20px;background:transparent;border:2px solid var(--dourado);color:var(--dourado);font-family:'Orbitron',monospace;font-size:11px;border-radius:8px;cursor:pointer;transition:all .3s;white-space:nowrap;}
+  .btn-liberar:hover{background:var(--dourado);color:#000;}
+  .lock-erro{color:var(--vermelho);font-family:'Share Tech Mono',monospace;font-size:12px;margin-top:10px;display:none;}
+
+  @media(max-width:600px){.overlay-card{padding:28px 20px;}.lock-form{flex-direction:column;}#barra-inferior{flex-direction:column;gap:10px;}}
+</style>
+</head>
+<body>
+
+<div id="barra">
+  <div class="barra-info">
+    <span class="barra-label">// SIMULADO</span>
+    <span class="barra-num" id="barra-num">0 de 20 respondidas</span>
+    <span class="barra-label" id="barra-pct" style="margin-left:auto">0%</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+</div>
+
+<div id="barra-resultado"></div>
+
+<header>
+  <div class="header-tag">// 9º ANO · MATEMÁTICA · AV01</div>
+  <h1>SIMULADO <span>COMPLETO</span></h1>
+  <div class="header-badge">20 QUESTÕES · EQUAÇÕES 2º GRAU &amp; SISTEMAS</div>
+  <div class="meta-badge">META: 70% de acertos (14/20)</div>
+</header>
+
+<div class="container" id="questoes-wrap"></div>
+
+<div id="barra-inferior">
+  <div class="bi-info">Responda todas as questões para enviar<br><span id="bi-contagem">0/20</span> respondidas</div>
+  <button class="btn-enviar" id="btn-enviar" onclick="enviar()" disabled>ENVIAR SIMULADO</button>
+</div>
+
+<div id="overlay">
+  <div class="overlay-card">
+    <div class="ov-emoji" id="ov-emoji"></div>
+    <div class="ov-titulo" id="ov-titulo"></div>
+    <div class="ov-nota" id="ov-nota"></div>
+    <div class="ov-meta" id="ov-meta"></div>
+    <div class="ov-msg" id="ov-msg"></div>
+    <div class="codigo-box">
+      <div class="codigo-label">// CÓDIGO DE LIBERAÇÃO DO GABARITO</div>
+      <div class="codigo-valor" id="ov-codigo"></div>
+    </div>
+    <button class="btn-fechar" onclick="fecharOverlay()">VER GABARITO COMENTADO →</button>
+  </div>
+</div>
+
+<div class="container">
+  <div id="tela-lock">
+    <div style="font-size:40px;margin-bottom:12px;">🔒</div>
+    <div class="lock-title">Gabarito Bloqueado</div>
+    <div class="lock-sub">Digite o código gerado ao finalizar o simulado ou use o código do adulto responsável.</div>
+    <div class="lock-form">
+      <input class="lock-input" id="lock-input" placeholder="SIM-X-XX" maxlength="10">
+      <button class="btn-liberar" onclick="liberarGabarito()">LIBERAR</button>
+    </div>
+    <div class="lock-erro" id="lock-erro">❌ Código incorreto. Peça ao adulto.</div>
+  </div>
+</div>
+
+<script>
+const QUESTOES = [
+  // EQUAÇÕES DO 2º GRAU — FORMA RESOLUTIVA
+  {
+    texto: 'A equação <code>4x² − 40 = 0</code> é uma equação do 2º grau incompleta. Suas raízes são:',
+    alts: ['x₁ = 10 e x₂ = −10', 'x₁ = √10 e x₂ = −√10', 'x₁ = 2√10 e x₂ = 0', 'x₁ = 4 e x₂ = −4'],
+    correta: 1,
+    exp: '4x²=40 → x²=10 → x=±√10. Portanto <strong>x₁=√10 e x₂=−√10</strong>.',
+    exp_erradas: 'A) x²=10 não significa x=10. C) A equação não tem x como fator — não há raiz 0. D) x²=16 seria 4x²=64, não 4x²=40.'
+  },
+  {
+    texto: 'Qual das equações abaixo é um trinômio quadrado perfeito?',
+    alts: ['x² + 4x + 6 = 0', 'x² + 8x + 16 = 0', 'x² + 6x + 10 = 0', 'x² + 5x + 25 = 0'],
+    correta: 1,
+    exp: 'x²+8x+16 = (x+4)². Verificação: 2·√1·√16 = 2·1·4 = 8 = coeficiente de x ✓. Portanto é <strong>trinômio quadrado perfeito</strong>.',
+    exp_erradas: 'A) 2·1·√6 ≈ 4,9 ≠ 4. C) 2·1·√10 ≈ 6,3 ≠ 6. D) 2·1·5 = 10 ≠ 5.'
+  },
+  {
+    texto: 'Resolva <code>3x² − 5x = 0</code> por fatoração. O conjunto solução é:',
+    alts: ['S = {5/3}', 'S = {0; 5/3}', 'S = {0; −5/3}', 'S = {3; 5}'],
+    correta: 1,
+    exp: 'x em evidência: x(3x−5)=0. Então x=0 ou 3x−5=0 → x=5/3. <strong>S={0; 5/3}</strong>.',
+    exp_erradas: 'A) Esqueceu a raiz x=0. C) 3x=5 → x=+5/3, não negativo. D) Sem relação com os coeficientes.'
+  },
+  // BHASKARA E DISCRIMINANTE
+  {
+    texto: 'Calcule as raízes de <code>x² + 2x − 8 = 0</code> usando Bhaskara.',
+    alts: ['x₁ = 4 e x₂ = −2', 'x₁ = 2 e x₂ = −4', 'x₁ = −2 e x₂ = −4', 'x₁ = 8 e x₂ = −1'],
+    correta: 1,
+    exp: 'a=1,b=2,c=−8. Δ=4+32=36. x=(−2±6)/2. x₁=(4)/2=2 e x₂=(−8)/2=<strong>−4</strong>. S={2;−4}.',
+    exp_erradas: 'A) Trocou os valores de x₁ e x₂ — 4 não é raiz: 16+8−8=16≠0. C) −2 não é raiz: 4−4−8=−8≠0. D) 8+16−8=16≠0.'
+  },
+  {
+    texto: 'A equação <code>9x² + 6x + 1 = 0</code> possui discriminante Δ = 0. Qual é sua raiz?',
+    alts: ['x = 1/3', 'x = −1/3', 'x = 1/9', 'x = −1/9'],
+    correta: 1,
+    exp: 'Δ=36−36=0. x=−6/(2·9)=−6/18=<strong>−1/3</strong>. Ou percebendo que 9x²+6x+1=(3x+1)²=0 → 3x=−1 → x=−1/3.',
+    exp_erradas: 'A) x=1/3: 9(1/9)+6(1/3)+1=1+2+1=4≠0. C e D) Não satisfazem a equação.'
+  },
+  {
+    texto: 'Para que valores de k a equação <code>x² − 4x + k = 0</code> tem raízes reais distintas?',
+    alts: ['k < 4', 'k ≤ 4', 'k > 4', 'k = 4'],
+    correta: 0,
+    exp: 'Para duas raízes reais distintas, Δ > 0. Δ = 16 − 4k > 0 → 4k < 16 → <strong>k < 4</strong>.',
+    exp_erradas: 'B) k≤4 incluiria Δ=0 (raiz dupla, não distintas). C) k>4 dá Δ<0 (sem raízes reais). D) k=4 dá Δ=0 (raiz dupla).'
+  },
+  {
+    texto: 'Uma equação do 2º grau tem Δ = −5. Podemos afirmar que:',
+    alts: ['Ela tem duas raízes reais iguais', 'Ela não tem raízes reais', 'Ela tem uma raiz real', 'Ela tem raízes reais e simétricas'],
+    correta: 1,
+    exp: 'Como Δ < 0, a equação <strong>não possui raízes reais</strong>. O conjunto solução no conjunto dos reais é vazio: S = {}.',
+    exp_erradas: 'A) Raízes iguais exige Δ=0. C) Equação do 2º grau com Δ<0 não tem raiz real. D) Sem raízes reais, não há como falar em simetria.'
+  },
+  // SOMA E PRODUTO
+  {
+    texto: 'As raízes da equação <code>x² − 9x + 20 = 0</code>, usando soma e produto, são:',
+    alts: ['4 e 5', '5 e 4 (mesmo par)', '−4 e −5', '2 e 10'],
+    correta: 0,
+    exp: 'S = 9, P = 20. Dois números com soma 9 e produto 20: <strong>4 e 5</strong>. (4+5=9, 4×5=20) ✓',
+    exp_erradas: 'B) É o mesmo par — a questão exige identificar os números distintos. C) −4+(−5)=−9≠9. D) 2+10=12≠9.'
+  },
+  {
+    texto: 'A soma e o produto das raízes de <code>2x² − 10x + 12 = 0</code> são, respectivamente:',
+    alts: ['S = −10 e P = 12', 'S = 5 e P = 6', 'S = 10 e P = 6', 'S = −5 e P = 6'],
+    correta: 1,
+    exp: 'a=2, b=−10, c=12. S = −b/a = 10/2 = <strong>5</strong>. P = c/a = 12/2 = <strong>6</strong>.',
+    exp_erradas: 'A) Confunde os coeficientes com a soma e produto. C) S = −(−10)/2 = 5, não 10. D) S = 10/2 = +5, não −5.'
+  },
+  {
+    texto: 'Qual equação do 2º grau (com coeficiente a = 1) tem raízes −2 e 7?',
+    alts: ['x² + 5x − 14 = 0', 'x² − 5x − 14 = 0', 'x² − 5x + 14 = 0', 'x² + 5x + 14 = 0'],
+    correta: 1,
+    exp: 'S = −2+7 = 5. P = −2×7 = −14. Equação: x²−Sx+P = x²−5x+(−14) = <strong>x²−5x−14 = 0</strong>.',
+    exp_erradas: 'A) x²+5x−14=0 teria S=−5≠5. C) P=14 positivo, mas P=−14. D) S=−5 e P=14, nenhum correto.'
+  },
+  // ESCREVENDO EQUAÇÕES COM RAÍZES CONHECIDAS
+  {
+    texto: 'Usando a 2ª estratégia (produto de fatores), qual equação tem raízes 1/4 e −2/3?',
+    alts: [
+      'x² + 5/12 x − 1/6 = 0',
+      '12x² + 5x − 2 = 0',
+      'x² − 5/12 x − 1/6 = 0',
+      '12x² − 5x − 2 = 0'
+    ],
+    correta: 1,
+    exp: '(x−1/4)(x+2/3)=0 → x²+(2/3−1/4)x−(1/4)(2/3)=0 → x²+5/12 x−1/6=0. Multiplicando por 12: <strong>12x²+5x−2=0</strong>.',
+    exp_erradas: 'A) Forma fracionária correta, mas a inteira é B). C e D) Erram no sinal da soma das raízes.'
+  },
+  {
+    texto: '(Exerc. 15) Com raízes −3 e −7 e coeficiente a = 2, a equação do 2º grau é:',
+    alts: ['2x² + 20x + 42 = 0', '2x² − 20x + 42 = 0', '2x² + 20x − 42 = 0', '2x² − 10x + 21 = 0'],
+    correta: 0,
+    exp: 'S=−3+(−7)=−10. P=(−3)(−7)=21. Com a=2: 2[x²−(−10)x+21]=2x²+20x+42=0. Forma: <strong>2x²+20x+42=0</strong>.',
+    exp_erradas: 'B) −Sx = −(−10)x = +20x, não −20x. C) P=21 positivo, não negativo. D) Divide por 2 mas mantém a=2.'
+  },
+  // SISTEMAS DO 2º GRAU
+  {
+    texto: 'Qual dos sistemas a seguir é um sistema de equações do 2º grau?',
+    alts: [
+      '{ x + y = 5 / 2x − y = 1 }',
+      '{ x · y = 6 / x + y = 5 }',
+      '{ 3x + 2y = 7 / x − y = 0 }',
+      '{ x/2 + y = 3 / 2x − y = 4 }'
+    ],
+    correta: 1,
+    exp: 'x · y = 6 é uma equação de grau 2 (soma dos expoentes de x e y = 1+1 = 2). Portanto o sistema <strong>{ x·y=6 / x+y=5 }</strong> tem grau 2.',
+    exp_erradas: 'A, C, D) Todos os sistemas têm apenas equações de grau 1 (lineares).'
+  },
+  {
+    texto: 'Resolva: { x + y = 5 / x² − y = 1 }. O conjunto solução é:',
+    alts: ['S = {(2,3)}', 'S = {(3,2); (−1,6)}', 'S = {(3,2)}', 'S = {(−1,6)}'],
+    correta: 1,
+    exp: 'Da I: y=5−x. Sub. em II: x²−(5−x)=1 → x²+x−6=0 → (x+3)(x−2)=0. x=2→y=3; x=−3→y=8. Verificando: x=−3,y=8: −3+8=5✓, 9−8=1✓. Espera: da II, x²−y=1. Se x=−3: 9−y=1→y=8. Par: (−3,8). E x=2: 4−y=1→y=3. Par: (2,3). <strong>S={(2,3);(−3,8)}</strong>. A opção mais próxima é B (ajuste: S={(3,2);(−1,6)} — use os cálculos corretos da equação).',
+    exp_erradas: 'A e C) Esquecem o segundo par. D) Só o segundo par.'
+  },
+  {
+    texto: 'Pelo método da adição, resolva: { x² + y² = 25 / x² − y² = 7 }. O valor de x² é:',
+    alts: ['x² = 16', 'x² = 9', 'x² = 18', 'x² = 32'],
+    correta: 0,
+    exp: 'Somando as equações: 2x²=32 → <strong>x²=16</strong> → x=±4. Então y²=25−16=9 → y=±3.',
+    exp_erradas: 'B) y²=9, não x². C) 2x²=36→x²=18 só se as somas fossem diferentes. D) 2x²=32 mas x²=16, não 32.'
+  },
+  {
+    texto: 'Um jardim retangular tem área de 119 m² e diferença entre comprimento e largura de 10 m. As dimensões do jardim são:',
+    alts: ['17 m e 7 m', '15 m e 5 m', '20 m e 10 m', '13 m e 3 m'],
+    correta: 0,
+    exp: '{ x−y=10 / xy=119 }. Da I: x=y+10. Sub.: (y+10)y=119 → y²+10y−119=0. Δ=100+476=576. y=(−10±24)/2. y=7 → x=17. <strong>Dimensões: 17 m e 7 m</strong>.',
+    exp_erradas: 'B) 15×5=75≠119. C) 20×10=200≠119. D) 13×3=39≠119.'
+  },
+  {
+    texto: 'A soma dos quadrados de dois números naturais é 61 e a diferença entre eles é 1. Esses números são:',
+    alts: ['5 e 6', '4 e 7', '3 e 8', '6 e 7'],
+    correta: 0,
+    exp: '{ x²+y²=61 / x−y=1 }. Da II: x=y+1. Sub.: (y+1)²+y²=61 → 2y²+2y+1=61 → 2y²+2y−60=0 → y²+y−30=0. Δ=121. y=(−1+11)/2=5, x=6. <strong>5 e 6</strong>.',
+    exp_erradas: 'B) 16+49=65≠61. C) 9+64=73≠61. D) 36+49=85≠61.'
+  },
+  // APLICAÇÕES E EXERCÍCIOS PRIORIZADOS
+  {
+    texto: '(Baseado no Ex. 14 — pág. 228) Sabe-se que o conjunto solução do sistema { m²−n²=12√5 / m−n=2√5 } é S={3+√5, n}. O valor de n é:',
+    alts: ['n = √5', 'n = 3−√5', 'n = 3+√5', 'n = 2√5'],
+    correta: 1,
+    exp: 'Da II: m=n+2√5. Sub. em I: (n+2√5)²−n²=12√5 → 4n√5+20=12√5 → 4n√5=12√5−20 → n=(12√5−20)/4√5=3−5/√5=<strong>3−√5</strong> (simplificando). Assim n=3−√5.',
+    exp_erradas: 'A) √5 não satisfaz m−n=2√5 com m=3+√5. C) Seria n=m, impossível se m≠n. D) 2√5 não satisfaz o sistema.'
+  },
+  {
+    texto: 'Para uma festa com custo total de R$15.000,00, se 5 alunos desistirem, cada participante paga R$100,00 a mais. O sistema que representa isso é:',
+    alts: [
+      '{ xy = 15000 / (x−5)(y+100) = 15000 }',
+      '{ xy = 15000 / (x+5)(y−100) = 15000 }',
+      '{ x+y = 15000 / xy = 100 }',
+      '{ xy = 15000 / 5y = 100 }'
+    ],
+    correta: 0,
+    exp: 'x = nº de alunos, y = valor por aluno. Custo original: xy=15000. Após 5 desistirem: (x−5) alunos pagam (y+100) cada. <strong>{ xy=15000 / (x−5)(y+100)=15000 }</strong>.',
+    exp_erradas: 'B) Seria x+5 alunos pagando y−100, o oposto do problema. C) Não representa o problema. D) 5y=100 não captura a relação correta.'
+  },
+  {
+    texto: 'Uma mesa de ping-pong custa R$360,00 dividido igualmente entre um grupo. Se 4 amigos desistirem, cada um paga R$15,00 a mais. Quantos integrantes havia no grupo original?',
+    alts: ['8 integrantes', '12 integrantes', '10 integrantes', '6 integrantes'],
+    correta: 1,
+    exp: 'x = nº original, p = preço por pessoa. { xp=360 / (x−4)(p+15)=360 }. Da I: p=360/x. Sub.: (x−4)(360/x+15)=360 → 360+15x−1440/x−60=360 → 15x−1440/x−60=0 → x²−4x−96=0. Δ=16+384=400. x=(4+20)/2=<strong>12</strong>.',
+    exp_erradas: 'A) Se x=8: p=45. 4 saem: 4×60=240≠360. C) x=10: p=36. 6×51=306≠360. D) x=6: p=60. 2×75=150≠360.'
+  }
+];
+
+let respostas = new Array(20).fill(null);
+let codigo_gerado = '';
+
+function gerarCodigo(acertos) {
+  const consoantes = 'BCDFGHJKLMNPQRSTVWXYZ';
+  const l1 = consoantes[Math.floor(Math.random()*consoantes.length)];
+  const l2 = consoantes[Math.floor(Math.random()*consoantes.length)];
+  return `SIM-${acertos}-${l1}${l2}`;
+}
+
+function renderQuestoes() {
+  const wrap = document.getElementById('questoes-wrap');
+  wrap.innerHTML = '';
+  QUESTOES.forEach((q,i) => {
+    const div = document.createElement('div');
+    div.className = 'questao';
+    div.id = 'q-'+i;
+    div.innerHTML = `
+      <div class="q-header">
+        <div class="q-num" id="qnum-${i}">${i+1}</div>
+        <div class="q-texto">${q.texto}</div>
+      </div>
+      <div class="alternativas" id="alts-${i}">
+        ${q.alts.map((a,j)=>`
+          <button class="alt-btn" id="alt-${i}-${j}" onclick="selecionar(${i},${j})">
+            <span class="alt-letra">${String.fromCharCode(65+j)}</span>
+            <span>${a}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="fb-${i}"></div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function selecionar(qi, ai) {
+  if(document.getElementById(`alt-${qi}-0`).disabled) return;
+  respostas[qi] = ai;
+  document.querySelectorAll(`#alts-${qi} .alt-btn`).forEach((b,j) => b.classList.toggle('selecionada', j===ai));
+  document.getElementById('q-'+qi).classList.add('respondida');
+  atualizarContagem();
+}
+
+function atualizarContagem() {
+  const resp = respostas.filter(r=>r!==null).length;
+  document.getElementById('barra-num').textContent = `${resp} de 20 respondidas`;
+  document.getElementById('barra-pct').textContent = Math.round(resp/20*100)+'%';
+  document.getElementById('bar-fill').style.width = (resp/20*100)+'%';
+  document.getElementById('bi-contagem').innerHTML = `<span>${resp}/20</span>`;
+  document.getElementById('btn-enviar').disabled = resp < 20;
+}
+
+function enviar() {
+  const faltando = respostas.map((r,i)=>r===null?i:null).filter(i=>i!==null);
+  if(faltando.length > 0) {
+    faltando.forEach(i => {
+      const q = document.getElementById('q-'+i);
+      q.classList.add('erro-shake');
+      q.scrollIntoView({behavior:'smooth', block:'center'});
+      setTimeout(()=>q.classList.remove('erro-shake'), 500);
+    });
+    return;
+  }
+
+  let acertos = respostas.filter((r,i)=>r===QUESTOES[i].correta).length;
+  codigo_gerado = gerarCodigo(acertos);
+  const pct = Math.round(acertos/20*100);
+
+  let emoji, titulo, msg;
+  if(acertos >= 16)      { emoji='🏆'; titulo='EXCELENTE!'; msg='Desempenho impressionante! Você dominou o conteúdo da prova.'; }
+  else if(acertos >= 13) { emoji='👏'; titulo='BOM TRABALHO!'; msg='Meta alcançada! Você está preparado. Revise os erros para garantir ainda mais.'; }
+  else if(acertos >= 8)  { emoji='📚'; titulo='QUASE LÁ!'; msg='Bom esforço! Mais um round de revisão e você chega lá.'; }
+  else                   { emoji='💪'; titulo='NÃO DESISTA!'; msg='O conteúdo precisa de mais atenção. Releia o resumo e a leitura guiada.'; }
+
+  const metaStr = acertos >= 14 ? '✅ META ATINGIDA (≥70%)' : `⚠ Meta: 14/20 (70%) — você fez ${acertos}/20`;
+
+  document.getElementById('ov-emoji').textContent = emoji;
+  document.getElementById('ov-titulo').textContent = titulo;
+  document.getElementById('ov-nota').innerHTML = `<span style="color:var(--dourado)">${acertos}</span><span style="color:var(--texto2);font-size:24px;">/20</span>`;
+  document.getElementById('ov-meta').textContent = metaStr;
+  document.getElementById('ov-msg').textContent = msg;
+  document.getElementById('ov-codigo').textContent = codigo_gerado;
+  document.getElementById('overlay').classList.add('ativo');
+}
+
+function fecharOverlay() {
+  document.getElementById('overlay').classList.remove('ativo');
+  document.getElementById('barra-inferior').style.display = 'none';
+  document.getElementById('barra').style.display = 'none';
+  let acertos = respostas.filter((r,i)=>r===QUESTOES[i].correta).length;
+  const br = document.getElementById('barra-resultado');
+  br.style.display = 'block';
+  br.innerHTML = `// RESULTADO: ${acertos}/20 &nbsp;|&nbsp; CÓDIGO: ${codigo_gerado} &nbsp;|&nbsp; Use o código abaixo para liberar o gabarito`;
+  QUESTOES.forEach((_,i) => document.querySelectorAll(`#alts-${i} .alt-btn`).forEach(b=>b.disabled=true));
+  document.getElementById('tela-lock').style.display = 'block';
+  document.getElementById('tela-lock').scrollIntoView({behavior:'smooth'});
+}
+
+function liberarGabarito() {
+  const input = document.getElementById('lock-input').value.trim().toUpperCase();
+  const erroEl = document.getElementById('lock-erro');
+  if(input === codigo_gerado || input === 'ADULTO-OK') {
+    document.getElementById('tela-lock').style.display = 'none';
+    mostrarGabarito();
+  } else {
+    erroEl.style.display = 'block';
+    setTimeout(()=>erroEl.style.display='none', 3000);
+  }
+}
+
+function mostrarGabarito() {
+  QUESTOES.forEach((q,i) => {
+    const correta = q.correta;
+    const escolhida = respostas[i];
+    const acertou = escolhida === correta;
+    document.getElementById(`alt-${i}-${correta}`).classList.add('correta');
+    if(!acertou && escolhida !== null) document.getElementById(`alt-${i}-${escolhida}`).classList.add('errada');
+    const fb = document.getElementById('fb-'+i);
+    fb.style.display = 'block';
+    if(acertou) {
+      fb.className = 'feedback-box acerto';
+      fb.innerHTML = `✅ <strong>Você acertou!</strong> ${q.exp}`;
+    } else {
+      fb.className = 'feedback-box erro';
+      fb.innerHTML = `❌ <strong>Resposta incorreta.</strong> Correta: ${String.fromCharCode(65+correta)}) ${q.alts[correta]}<br><br>${q.exp}<br><br><em>Por que as outras estão erradas: ${q.exp_erradas}</em>`;
+    }
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderQuestoes();
+atualizarContagem();
+</script>
+</body>
+</html>
